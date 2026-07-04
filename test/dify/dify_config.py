@@ -19,6 +19,9 @@ REQUEST_TIMEOUT = 60
 # 多轮对话：True 时保留 conversation_id，False 时每轮独立
 KEEP_CONVERSATION = True
 
+# 问答模式下：知识库未命中时自动爬取并更新（无需语音指令「更新知识库」）
+AUTO_UPDATE_KB_ON_MISS = True
+
 # 本地快捷指令（不请求 Dify）
 EXIT_KEYWORDS = ("退出", "再见", "结束", "停止")
 TEXT_WELCOME = "您好，我是物料助手，请提问。"
@@ -27,10 +30,18 @@ TEXT_LISTEN_EMPTY = "没有听清，请再说一次。"
 TEXT_DIFY_ERROR = "无法连接知识库，请检查网络和 Dify 服务。"
 TEXT_DIFY_NOT_CONFIGURED = "请先在 dify/dify_config.py 配置 DIFY_API_KEY。"
 TEXT_DIFY_BUSY_QR = "正在扫码，请稍后再问。"
+TEXT_DIFY_BUSY_QR_MODE = "扫描模式中，请双手举起结束扫描后再问。"
 TEXT_DIFY_BUSY_OUTBOUND = "出库模式中，请双手举起结束出库后再问。"
 TEXT_DIFY_BUSY_INBOUND = "入库模式中，请双手举起结束入库后再问。"
 TEXT_DIFY_BUSY_PATROL = "巡检模式中，请双手举起结束巡检后再问。"
+TEXT_DIFY_BUSY_CRAWLING = "知识库正在更新中，请稍后再问。"
 TEXT_XIAOMAI_WAKE_BUSY_PATROL = "巡检模式中，请双手举起结束巡检，再说小麦小麦。"
 TEXT_XIAOMAI_WAKE_BUSY_OUT = "出库模式中，请双手举起结束出库，再说小麦小麦。"
 TEXT_XIAOMAI_WAKE_BUSY_IN = "入库模式中，请双手举起结束入库，再说小麦小麦。"
 TEXT_XIAOMAI_WAKE_BUSY_QR = "正在扫码，请稍后再说小麦小麦。"
+TEXT_XIAOMAI_WAKE_BUSY_QR_MODE = "扫描模式中，请双手举起结束扫描，再说小麦小麦。"
+
+# Dify 知识库 API（与聊天应用 app- Key 分开）
+# 在 Dify 控制台 → 知识库 → API 访问 中获取 Dataset ID 与 API Key
+DIFY_DATASET_ID = "e92a64fa-b31d-4550-8078-55ae1431f1d6"
+DIFY_DATASET_API_KEY = "dataset-Z2axGCp3eDbwGLcOBfRs9IKY"

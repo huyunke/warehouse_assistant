@@ -59,7 +59,7 @@ def resolve_project_dir(start=None):
 def setup_paths(project_dir=None):
     """把 qr / speech / line 加入 sys.path，返回项目根 Path。"""
     root = resolve_project_dir(project_dir)
-    for name in ("qr", "speech", "line", "listen", "stock"):
+    for name in ("qr", "speech", "line", "listen", "stock", "crawler"):
         sub = root / name
         if sub.is_dir():
             path = str(sub)
@@ -79,6 +79,7 @@ def get_project_paths(start=None):
         line_dir     line 模块目录
         listen_dir   listen 模块目录
         stock_dir    stock 出入库模块目录
+        crawler_dir  爬虫与知识库同步模块目录
     """
     root = setup_paths(start)
     return SimpleNamespace(
@@ -88,6 +89,7 @@ def get_project_paths(start=None):
         line_dir=root / "line",
         listen_dir=root / "listen",
         stock_dir=root / "stock",
+        crawler_dir=root / "crawler",
     )
 
 
@@ -100,4 +102,5 @@ def print_project_paths(paths=None, start=None):
     print(f"  line/   : {paths.line_dir}")
     print(f"  listen/ : {paths.listen_dir}")
     print(f"  stock/  : {paths.stock_dir}")
+    print(f"  crawler/: {paths.crawler_dir}")
     return paths

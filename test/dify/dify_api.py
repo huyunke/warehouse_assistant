@@ -63,15 +63,25 @@ def _clean_answer(text):
     return text
 
 
-def chat(question, conversation_id=""):
-    """
-    向 Dify 发送问题。
+def _extract_retriever_resources(data):
+    meta = data.get("metadata") or {}
+    return meta.get("retriever_resources") or data.get("retriever_resources") or []
 
-    返回 (answer, conversation_id)。
+
+def chat_with_meta(question, conversation_id=""):
+    """
+    向 Dify 发送问题，返回完整结果 dict。
+
+    字段: answer, conversation_id, retriever_resources, raw
     """
     question = (question or "").strip()
     if not question:
-        return "", conversation_id
+        return {
+            "answer": "",
+            "conversation_id": conversation_id,
+            "retriever_resources": [],
+            "raw": {},
+        }
 
     if not is_configured():
         raise DifyChatError(TEXT_DIFY_NOT_CONFIGURED)
@@ -106,7 +116,22 @@ def chat(question, conversation_id=""):
     data = resp.json()
     answer = _clean_answer(data.get("answer", ""))
     new_id = data.get("conversation_id") or conversation_id
-    return answer, new_id
+    return {
+        "answer": answer,
+        "conversation_id": new_id,
+        "retriever_resources": _extract_retriever_resources(data),
+        "raw": data,
+    }
+
+
+def chat(question, conversation_id=""):
+    """
+    向 Dify 发送问题。
+
+    返回 (answer, conversation_id)。
+    """
+    result = chat_with_meta(question, conversation_id)
+    return result["answer"], result["conversation_id"]
 
 
 def test_connection(question="仓库有几种物料"):
