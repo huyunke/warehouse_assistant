@@ -18,15 +18,16 @@ CREATE TABLE IF NOT EXISTS materials (
     usage       TEXT,
     zone        TEXT,
     location    TEXT,
-    line_color  TEXT,
-    junction    TEXT,
     safety      TEXT,
     count       INTEGER NOT NULL DEFAULT 0,
     created_at  TEXT DEFAULT (datetime('now', 'localtime'))
 );
 """
 
-COLUMNS = ("id", "name", "usage", "zone", "location", "line_color", "junction", "safety", "count")
+COLUMNS = ("id", "name", "usage", "zone", "location", "safety", "count")
+
+# 旧版表结构中的废弃列，migrate_drop_deprecated_columns() 会移除
+_DEPRECATED_COLUMNS = ("line_color", "junction")
 
 
 def get_db_path(db_path=None):
@@ -40,8 +41,84 @@ def _connect(db_path=None):
     return conn
 
 
+def _table_columns(conn):
+    return {row[1] for row in conn.execute("PRAGMA table_info(materials)").fetchall()}
+
+
+def migrate_drop_deprecated_columns(db_path=None):
+    """升级表结构：移除已废弃的 line_color、junction 列。
+
+    远程已有 warehouse.db 时执行一次即可，例如：
+        from material_db import migrate_drop_deprecated_columns
+        migrate_drop_deprecated_columns()
+    """
+    path = get_db_path(db_path)
+    if not path.is_file():
+        return False
+
+    conn = _connect(db_path)
+    try:
+        tables = {
+            row[0]
+            for row in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name='materials'"
+            ).fetchall()
+        }
+        if "materials" not in tables:
+            return False
+
+        cols = _table_columns(conn)
+        removed = [c for c in _DEPRECATED_COLUMNS if c in cols]
+        if not removed:
+            _ensure_count_column(conn)
+            conn.commit()
+            return False
+
+        print(f"正在升级表结构，移除字段: {', '.join(removed)} ...")
+        count_expr = "count" if "count" in cols else "0"
+        created_at_expr = (
+            "created_at" if "created_at" in cols else "datetime('now', 'localtime')"
+        )
+
+        conn.execute("BEGIN")
+        conn.execute(
+            """
+            CREATE TABLE materials_new (
+                id          TEXT PRIMARY KEY,
+                name        TEXT NOT NULL,
+                usage       TEXT,
+                zone        TEXT,
+                location    TEXT,
+                safety      TEXT,
+                count       INTEGER NOT NULL DEFAULT 0,
+                created_at  TEXT DEFAULT (datetime('now', 'localtime'))
+            )
+            """
+        )
+        conn.execute(
+            f"""
+            INSERT INTO materials_new (id, name, usage, zone, location, safety, count, created_at)
+            SELECT id, name, usage, zone, location, safety, {count_expr}, {created_at_expr}
+            FROM materials
+            """
+        )
+        conn.execute("DROP TABLE materials")
+        conn.execute("ALTER TABLE materials_new RENAME TO materials")
+        conn.commit()
+        print(f"表结构升级完成 -> {path}")
+        return True
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
 def init_db(db_path=None):
-    """创建数据表（若不存在），并确保 count 列存在。"""
+    """创建数据表（若不存在），迁移旧结构，并确保 count 列存在。"""
+    path = get_db_path(db_path)
+    if path.is_file():
+        migrate_drop_deprecated_columns(db_path)
     conn = _connect(db_path)
     conn.execute(TABLE_SCHEMA)
     _ensure_count_column(conn)
@@ -50,7 +127,7 @@ def init_db(db_path=None):
 
 
 def _ensure_count_column(conn):
-    cols = {row[1] for row in conn.execute("PRAGMA table_info(materials)").fetchall()}
+    cols = _table_columns(conn)
     if "count" not in cols:
         conn.execute("ALTER TABLE materials ADD COLUMN count INTEGER NOT NULL DEFAULT 0")
 
@@ -79,11 +156,10 @@ def import_from_json(json_path=None, db_path=None, overwrite=False):
             conn.execute(
                 f"""
                 INSERT INTO materials ({', '.join(COLUMNS)})
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET
                     name=excluded.name, usage=excluded.usage, zone=excluded.zone,
-                    location=excluded.location, line_color=excluded.line_color,
-                    junction=excluded.junction, safety=excluded.safety,
+                    location=excluded.location, safety=excluded.safety,
                     count=excluded.count
                 """,
                 (
@@ -92,8 +168,6 @@ def import_from_json(json_path=None, db_path=None, overwrite=False):
                     info.get("usage", ""),
                     info.get("zone", ""),
                     info.get("location", ""),
-                    info.get("line_color", ""),
-                    info.get("junction", ""),
                     info.get("safety", ""),
                     int(info.get("count", 0)),
                 ),
@@ -101,15 +175,13 @@ def import_from_json(json_path=None, db_path=None, overwrite=False):
         else:
             try:
                 conn.execute(
-                    f"INSERT INTO materials ({', '.join(COLUMNS)}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    f"INSERT INTO materials ({', '.join(COLUMNS)}) VALUES (?, ?, ?, ?, ?, ?, ?)",
                     (
                         material_id,
                         info["name"],
                         info.get("usage", ""),
                         info.get("zone", ""),
                         info.get("location", ""),
-                        info.get("line_color", ""),
-                        info.get("junction", ""),
                         info.get("safety", ""),
                         int(info.get("count", 0)),
                     ),
@@ -203,8 +275,6 @@ def add_material(
     usage,
     zone,
     location,
-    line_color,
-    junction,
     safety,
     count=0,
     db_path=None,
@@ -214,14 +284,13 @@ def add_material(
     conn.execute(
         f"""
         INSERT INTO materials ({', '.join(COLUMNS)})
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET
             name=excluded.name, usage=excluded.usage, zone=excluded.zone,
-            location=excluded.location, line_color=excluded.line_color,
-            junction=excluded.junction, safety=excluded.safety,
+            location=excluded.location, safety=excluded.safety,
             count=excluded.count
         """,
-        (material_id, name, usage, zone, location, line_color, junction, safety, int(count)),
+        (material_id, name, usage, zone, location, safety, int(count)),
     )
     conn.commit()
     conn.close()
@@ -242,8 +311,6 @@ DETAIL_FIELDS = (
     ("usage", "用途说明"),
     ("zone", "应放区域"),
     ("location", "货位编号"),
-    ("line_color", "引路线色"),
-    ("junction", "途经岔口"),
     ("safety", "安全提示"),
     ("count", "库存数量"),
 )

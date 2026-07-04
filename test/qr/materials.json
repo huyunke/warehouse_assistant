@@ -4,8 +4,6 @@
     "usage": "装配线2号减速箱主轴",
     "zone": "A区",
     "location": "A杠03杠2",
-    "line_color": "black",
-    "junction": "岔口1",
     "safety": "需戴防油手套，禁止与酸性物料同架",
     "count": 10
   },
@@ -14,8 +12,6 @@
     "usage": "3号泵站法兰连接",
     "zone": "B区",
     "location": "B杠01杠1",
-    "line_color": "yellow",
-    "junction": "岔口2",
     "safety": "注意防潮，单独存放，避免挤压变形",
     "count": 8
   },
@@ -24,8 +20,6 @@
     "usage": "冷却水回路连接",
     "zone": "C区",
     "location": "C杠02杠3",
-    "line_color": "green",
-    "junction": "岔口3",
     "safety": "搬运时防止磕碰，端口需加装保护帽",
     "count": 15
   },
@@ -34,8 +28,6 @@
     "usage": "通用紧固件，装配线1号工位备用",
     "zone": "A区",
     "location": "A杠01杠4",
-    "line_color": "black",
-    "junction": "岔口1",
     "safety": "保持干燥，与碳钢件分架存放",
     "count": 100
   },
@@ -44,8 +36,6 @@
     "usage": "气动夹具控制回路",
     "zone": "B区",
     "location": "B杠02杠2",
-    "line_color": "yellow",
-    "junction": "岔口2",
     "safety": "通电前检查线圈电压24V，禁止超压测试",
     "count": 5
   }
