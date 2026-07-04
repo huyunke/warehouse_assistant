@@ -1,0 +1,90 @@
+# -*- coding: utf-8 -*-
+"""
+Dify RAG 运行时门控：仅在「非 QR 扫描、非出入库模式」时允许调用 Dify。
+
+主 Notebook 在 QR 扫描窗口前后调用 set_qr_scanning()；
+出入库模式变化时调用 sync_stock_session() 或 set_stock_mode()。
+"""
+
+import threading
+
+MODE_IDLE = "idle"
+MODE_OUTBOUND = "outbound"
+MODE_INBOUND = "inbound"
+
+
+class DifyRuntimeGate:
+    """线程安全的 Dify 可用性开关。"""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._qr_scanning = False
+        self._stock_mode = MODE_IDLE
+
+    def set_qr_scanning(self, active):
+        with self._lock:
+            self._qr_scanning = bool(active)
+
+    def is_qr_scanning(self):
+        with self._lock:
+            return self._qr_scanning
+
+    def set_stock_mode(self, mode):
+        with self._lock:
+            if mode in (MODE_IDLE, MODE_OUTBOUND, MODE_INBOUND):
+                self._stock_mode = mode
+            else:
+                self._stock_mode = MODE_IDLE
+
+    def stock_mode(self):
+        with self._lock:
+            return self._stock_mode
+
+    def is_stock_active(self):
+        with self._lock:
+            return self._stock_mode != MODE_IDLE
+
+    def allow_dify(self):
+        with self._lock:
+            return (not self._qr_scanning) and (self._stock_mode == MODE_IDLE)
+
+    def block_reason(self):
+        with self._lock:
+            if self._qr_scanning:
+                return "qr_scanning"
+            if self._stock_mode == MODE_OUTBOUND:
+                return "outbound"
+            if self._stock_mode == MODE_INBOUND:
+                return "inbound"
+            return ""
+
+    def sync_stock_session(self, stock_session):
+        """从 StockSession 同步出入库模式。"""
+        if stock_session is None:
+            self.set_stock_mode(MODE_IDLE)
+            return
+        mode = getattr(stock_session, "mode", MODE_IDLE)
+        mapping = {
+            "idle": MODE_IDLE,
+            "outbound": MODE_OUTBOUND,
+            "inbound": MODE_INBOUND,
+            "正常": MODE_IDLE,
+            "出库中": MODE_OUTBOUND,
+            "入库中": MODE_INBOUND,
+        }
+        self.set_stock_mode(mapping.get(mode, mode if mode in (MODE_IDLE, MODE_OUTBOUND, MODE_INBOUND) else MODE_IDLE))
+
+
+gate = DifyRuntimeGate()
+
+
+def set_qr_scanning(active):
+    gate.set_qr_scanning(active)
+
+
+def sync_stock_session(stock_session):
+    gate.sync_stock_session(stock_session)
+
+
+def allow_dify():
+    return gate.allow_dify()
