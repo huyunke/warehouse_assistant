@@ -1,0 +1,98 @@
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+.eggs/
+dist/
+build/
+pip-wheel-metadata/
+*.manifest
+*.spec
+
+# 虚拟环境
+.venv/
+venv/
+env/
+ENV/
+
+# 测试 / 覆盖率
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# =========================
+# Jupyter Notebook
+# =========================
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# 临时/未命名 notebook
+Untitled*.ipynb
+untitled.txt
+
+# =========================
+# 项目运行时缓存与生成文件
+# =========================
+# 语音 TTS 缓存
+test/speech/.speech_cache/
+.speech_cache/
+
+# 语音识别录音缓存
+test/listen/.listen_cache/
+.listen_cache/
+
+# 二维码标签（运行 generate_qr.py 生成，可本地重新生成）
+test/qr/qr_labels/
+test/qr_labels/
+qr_labels/
+
+# SQLite 本地数据库（运行时写入）
+test/qr/warehouse.db
+*.db-journal
+
+# =========================
+# 敏感配置（勿提交密钥）
+# =========================
+.env
+.env.*
+!.env.example
+secrets.json
+*_local.py
+local_config.py
+
+# =========================
+# 编辑器 / IDE
+# =========================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+*.sublime-project
+*.sublime-workspace
+
+# =========================
+# 操作系统
+# =========================
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# =========================
+# 日志与临时文件
+# =========================
+*.log
+*.tmp
+*.temp
+*.bak
