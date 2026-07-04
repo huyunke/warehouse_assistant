@@ -50,6 +50,11 @@ def send_image(subject, img_bytes, body="", to=None):
         body:      邮件正文（纯文本）
         to:        收件人邮箱，默认 = 发件人
     """
+    if not EMAIL or not PASSWORD:
+        raise RuntimeError("请在 mailer/config.py 配置 EMAIL 和 PASSWORD（QQ 邮箱授权码）")
+    if not img_bytes:
+        raise ValueError("图片数据为空，无法发送邮件")
+
     to = to or EMAIL
 
     msg = MIMEMultipart()
