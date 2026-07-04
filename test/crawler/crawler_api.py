@@ -4,12 +4,20 @@
 import threading
 from pathlib import Path
 
+import requests
+
 from crawler_config import (
     PROGRESS_SPEAK_INTERVAL,
     TEXT_CRAWL_DONE,
     TEXT_CRAWL_UPDATING,
 )
 from dify_sync import DifyKbSyncError, sync_kb_to_dify
+
+try:
+    from dify_config import DIFY_KB_SYNC_MODE
+except ImportError:
+    DIFY_KB_SYNC_MODE = "append"
+
 from kb_merger import merge_all_into_kb
 from materials_sync import sync_materials_json
 from spec_fetcher import crawl_all_materials
@@ -75,10 +83,15 @@ class CrawlerSession:
             if not records:
                 records = crawl_all_materials(project_dir)
 
-            merge_all_into_kb(records)
+            merge_all_into_kb(records, mode=DIFY_KB_SYNC_MODE)
             sync_materials_json(records)
             if upload_dify:
-                sync_kb_to_dify()
+                try:
+                    sync_kb_to_dify()
+                except DifyKbSyncError as exc:
+                    print(f"[crawler] Dify 知识库同步失败（本地已更新）: {exc}")
+                except requests.RequestException as exc:
+                    print(f"[crawler] Dify 网络错误（本地已更新）: {exc}")
         finally:
             stop_event.set()
             if announcer:
@@ -143,10 +156,15 @@ def run_knowledge_update(project_dir=None, speak_fn=None, upload_dify=True, mate
     records = {}
     try:
         records = crawl_all_materials(project_dir, material_ids=material_ids)
-        merge_all_into_kb(records)
+        merge_all_into_kb(records, mode=DIFY_KB_SYNC_MODE)
         sync_materials_json(records)
         if upload_dify:
-            sync_kb_to_dify()
+            try:
+                sync_kb_to_dify()
+            except DifyKbSyncError as exc:
+                print(f"[crawler] Dify 知识库同步失败（本地已更新）: {exc}")
+            except requests.RequestException as exc:
+                print(f"[crawler] Dify 网络错误（本地已更新）: {exc}")
     finally:
         stop_event.set()
         if announcer:

@@ -19,6 +19,9 @@ REQUEST_TIMEOUT = 60
 # 多轮对话：True 时保留 conversation_id，False 时每轮独立
 KEEP_CONVERSATION = True
 
+# 问答模式下：知识库未命中时自动爬取并更新（无需语音指令）
+AUTO_UPDATE_KB_ON_MISS = True
+
 # 本地快捷指令（不请求 Dify）
 EXIT_KEYWORDS = ("退出", "再见", "结束", "停止")
 TEXT_WELCOME = "您好，我是物料助手，请提问。"
@@ -42,3 +45,9 @@ TEXT_XIAOMAI_WAKE_BUSY_QR_MODE = "扫描模式中，请双手举起结束扫描�
 # 在 Dify 控制台 → 知识库 → API 访问 中获取 Dataset ID 与 API Key
 DIFY_DATASET_ID = "e92a64fa-b31d-4550-8078-55ae1431f1d6"
 DIFY_DATASET_API_KEY = "dataset-Z2axGCp3eDbwGLcOBfRs9IKY"
+
+# 固定要更新的知识库文档 ID（浏览器地址栏 documents/ 后面那段 UUID）
+DIFY_KB_DOCUMENT_ID = "09825457-3bd8-4c13-ad3e-4e5c178a60d1"
+
+# 同步方式：append=本地 Markdown 末尾追加后上传（不覆盖已有章节）；replace=整文件替换
+DIFY_KB_SYNC_MODE = "append"

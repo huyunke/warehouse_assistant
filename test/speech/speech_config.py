@@ -22,7 +22,7 @@ ALSA_DEVICE = "plughw:2,0"
 AUDIO_PLAYER = "aplay"
 # 播放前把 USB 声卡音量拉到最大（对应 ALSA_DEVICE 里的卡号 2）
 ALSA_CARD = 2
-AUDIO_VOLUME = "80%"
+AUDIO_VOLUME = "120%"
 
 TEXT_NOT_FOUND = "库中未找到该物料，请联系仓管登记。"
 TEXT_GUIDE_PREFIX = "请跟我来，目标货位"

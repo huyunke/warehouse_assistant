@@ -28,6 +28,8 @@ RAG_MISS_PHRASES = (
     "无法找到",
     "没有找到",
     "未找到",
+    "未找到相关",
+    "未找到资料",
     "不清楚",
     "不在知识库",
     "无法回答",
@@ -62,6 +64,13 @@ def infer_material_ids(question):
         if mid in norm or norm in mid:
             matched.append(material_id)
             continue
+        # 型号片段：6205、M8、DN25 等
+        for part in re.findall(r"[A-Za-z0-9]+", material_id):
+            if len(part) >= 3 and part.upper() in norm.upper():
+                matched.append(material_id)
+                break
+        if material_id in matched:
+            continue
         if name and (name in norm or norm in name):
             matched.append(material_id)
             continue
@@ -76,24 +85,51 @@ def infer_material_ids(question):
     return None
 
 
+def _format_crawled_answer(records, material_ids=None):
+    """Dify 仍答不上时，用刚爬到的规格表拼播报文案。"""
+    if not records:
+        return ""
+
+    ids = material_ids or list(records.keys())
+    parts = []
+    for mid in ids:
+        record = records.get(mid)
+        if not record:
+            continue
+        name = record.get("name") or mid
+        lines = [f"{name}（{mid}）"]
+        for param, value in record.get("spec_table") or []:
+            lines.append(f"{param}：{value}")
+        parts.append("，".join(lines))
+
+    if not parts:
+        return ""
+    return "已更新本地知识库，公开规格如下：" + "；".join(parts)
+
+
 def is_rag_miss(chat_result):
     """
-    判断 Dify 是否未从知识库检索到有效内容。
+    判断 Dify 是否未从知识库得到有效答案。
 
+    检索到片段但回答仍是「未找到…」时，也视为未命中（需触发爬取更新）。
     chat_result: dify_api.chat_with_meta 的返回值 dict。
     """
-    resources = chat_result.get("retriever_resources")
-    if resources:
-        return False
-
     answer = (chat_result.get("answer") or "").strip()
-    if resources is not None and len(resources) == 0:
+    resources = chat_result.get("retriever_resources")
+
+    if answer and any(p in answer for p in RAG_MISS_PHRASES):
         return True
 
     if not answer:
         return True
 
-    return any(p in answer for p in RAG_MISS_PHRASES)
+    if resources is not None and len(resources) == 0:
+        return True
+
+    if resources:
+        return False
+
+    return False
 
 
 def auto_update_and_reanswer(
@@ -125,8 +161,9 @@ def auto_update_and_reanswer(
     print(f"[crawler] 知识库未命中，准备爬取更新: {scope}")
 
     set_crawling(True)
+    records = {}
     try:
-        run_knowledge_update(
+        records = run_knowledge_update(
             project_dir=project_dir,
             speak_fn=speak_fn,
             upload_dify=upload_dify,
@@ -136,6 +173,16 @@ def auto_update_and_reanswer(
         set_crawling(False)
 
     conv_id = first.get("conversation_id") or conversation_id
-    second = chat_fn(question, conv_id)
+    try:
+        second = chat_fn(question, conv_id)
+    except Exception as exc:
+        print(f"[crawler] Dify 二次问答失败: {exc}")
+        second = {"answer": "", "conversation_id": conv_id, "retriever_resources": []}
+
+    if is_rag_miss(second):
+        local = _format_crawled_answer(records, material_ids)
+        if local:
+            second["answer"] = local
+
     second["auto_kb_updated"] = True
     return second
