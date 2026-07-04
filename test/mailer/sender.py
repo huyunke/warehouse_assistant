@@ -9,6 +9,8 @@
 import smtplib
 from datetime import datetime
 from email.mime.text import MIMEText
+from email.mime.image import MIMEImage
+from email.mime.multipart import MIMEMultipart
 from email.header import Header
 
 from .config import EMAIL, PASSWORD
@@ -35,6 +37,38 @@ def send(subject, body="", to=None):
         s.sendmail(EMAIL, [to], msg.as_string())
 
     print(f"[邮件] 已发送 -> {to} | 主题: {subject}")
+    return True
+
+
+def send_image(subject, img_bytes, body="", to=None):
+    """
+    发送一封带 JPEG 图片附件的邮件。
+
+    参数:
+        subject:   邮件主题
+        img_bytes: JPEG 图片的 bytes 数据
+        body:      邮件正文（纯文本）
+        to:        收件人邮箱，默认 = 发件人
+    """
+    to = to or EMAIL
+
+    msg = MIMEMultipart()
+    msg["Subject"] = Header(subject, "utf-8")
+    msg["From"] = EMAIL
+    msg["To"] = to
+
+    if body:
+        msg.attach(MIMEText(body, "plain", "utf-8"))
+
+    image = MIMEImage(img_bytes, _subtype="jpeg")
+    image.add_header("Content-Disposition", "attachment", filename="obstacle.jpg")
+    msg.attach(image)
+
+    with smtplib.SMTP_SSL("smtp.qq.com", 465, timeout=15) as s:
+        s.login(EMAIL, PASSWORD)
+        s.sendmail(EMAIL, [to], msg.as_string())
+
+    print(f"[邮件] 已发送图片 -> {to} | 主题: {subject}")
     return True
 
 
