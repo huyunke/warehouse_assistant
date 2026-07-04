@@ -21,7 +21,6 @@ from material_db import get_material_info, load_materials
 from runtime_gate import set_crawling
 
 from crawler_api import run_knowledge_update, session
-from crawler_config import TEXT_CRAWL_UPDATING
 
 # 知识库未命中时的典型回复片段（Dify 未返回检索片段时的兜底）
 RAG_MISS_PHRASES = (
@@ -125,16 +124,11 @@ def auto_update_and_reanswer(
     scope = "、".join(material_ids) if material_ids else "全部物料"
     print(f"[crawler] 知识库未命中，准备爬取更新: {scope}")
 
-    if speak_fn:
-        speak_fn(TEXT_CRAWL_UPDATING)
-    else:
-        print(f"[crawler] {TEXT_CRAWL_UPDATING}")
-
     set_crawling(True)
     try:
         run_knowledge_update(
             project_dir=project_dir,
-            speak_fn=None,
+            speak_fn=speak_fn,
             upload_dify=upload_dify,
             material_ids=material_ids,
         )

@@ -35,6 +35,6 @@ DIFY_KB_DOC_NAME = KB_FILENAME
 PROGRESS_SPEAK_INTERVAL = 10
 
 # 内部播报文案（问答模式自动触发时使用，非语音指令）
-TEXT_CRAWL_UPDATING = "知识库更新中"
+TEXT_CRAWL_UPDATING = "知识库正在更新"
 TEXT_CRAWL_DONE = "知识库更新完毕"
 TEXT_CRAWL_BUSY = "知识库正在更新中，请稍候。"
