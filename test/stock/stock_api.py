@@ -41,7 +41,7 @@ def _normalize(text):
 
 
 def parse_stock_voice_command(text):
-    """解析出入库语音指令（长短语优先，避免「结束出库」被识别成「出库」）。"""
+    """解析出入库语音指令（仅进入：小麦出库/小麦入库；结束请双手举起）。"""
     norm = _normalize(text)
     if not norm:
         return {"action": "empty", "raw": text or ""}
