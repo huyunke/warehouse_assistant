@@ -19,9 +19,6 @@ REQUEST_TIMEOUT = 60
 # 多轮对话：True 时保留 conversation_id，False 时每轮独立
 KEEP_CONVERSATION = True
 
-# 问答模式下：知识库未命中时自动爬取并更新（无需语音指令「更新知识库」）
-AUTO_UPDATE_KB_ON_MISS = True
-
 # 本地快捷指令（不请求 Dify）
 EXIT_KEYWORDS = ("退出", "再见", "结束", "停止")
 TEXT_WELCOME = "您好，我是物料助手，请提问。"
