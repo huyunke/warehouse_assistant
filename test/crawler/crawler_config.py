@@ -34,6 +34,10 @@ DIFY_KB_DOC_NAME = KB_FILENAME
 # 同步过程中进度播报间隔（秒）
 PROGRESS_SPEAK_INTERVAL = 10
 
+# Dify 更新后重新问答：等待索引并重试（秒）
+DIFY_REANSWER_WAIT_SEC = 15
+DIFY_REANSWER_MAX_ATTEMPTS = 5
+
 # 内部播报文案（问答模式自动触发时使用，非语音指令）
 TEXT_CRAWL_UPDATING = "知识库正在更新"
 TEXT_CRAWL_DONE = "知识库更新完毕"

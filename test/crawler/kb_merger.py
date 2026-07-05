@@ -17,10 +17,21 @@ def _format_spec_table(spec_table):
     return "\n".join(lines)
 
 
+def _format_rag_plain_summary(material_id, record):
+    """纯文本摘要，便于 Dify 分段检索（表格内容检索命中率较低）。"""
+    name = record.get("name") or material_id
+    chunks = [f"物料编号{material_id}", name, "公开规格更新记录"]
+    for param, value in record.get("spec_table") or []:
+        chunks.append(f"{param}为{value}")
+    return "。".join(chunks) + "。"
+
+
 def _format_material_append_block(material_id, record, stamp):
     name = record.get("name") or material_id
     lines = [
         f"### {stamp} — {material_id} — {name}",
+        "",
+        _format_rag_plain_summary(material_id, record),
         "",
     ]
     usage = (record.get("usage") or "").strip()

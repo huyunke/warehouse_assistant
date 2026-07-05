@@ -216,9 +216,10 @@ def sync_kb_to_dify(kb_path=None, doc_name=None, wait_for_indexing=True):
     """
     将本地 Markdown 同步到 Dify 指定文档。
 
-    append 模式下本地文件已在文末追加，此处 upload 不会删除原文章节内容。
+    返回: {"batch": str, "indexing_complete": bool}
     """
     batch = upload_knowledge_file(kb_path=kb_path, doc_name=doc_name)
+    indexing_complete = True
     if wait_for_indexing:
-        wait_indexing(batch)
-    return batch
+        indexing_complete = bool(wait_indexing(batch))
+    return {"batch": batch, "indexing_complete": indexing_complete}

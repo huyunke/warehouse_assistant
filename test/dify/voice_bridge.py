@@ -4,7 +4,7 @@ Dify 语音桥接：供主 Notebook 的 handle_voice_command 调用。
 
 问答模式（小麦小麦）下：
   1. 先向 Dify 提问
-  2. 若知识库未检索到相关内容 → 自动爬取公开规格 → 更新知识库 → 再次提问
+  2. 若知识库未命中 → 爬虫抓取 → 更新知识库 → Dify 重新检索并生成回答
 """
 
 import re
@@ -122,7 +122,8 @@ def try_dify_voice(
             _conversation_id = result["conversation_id"]
 
         if result.get("auto_kb_updated"):
-            print("[Dify] 知识库已自动更新，已重新回答")
+            src = result.get("answer_source", "dify")
+            print(f"[Dify] 知识库已自动更新，回答来源: {src}")
 
         answer = result.get("answer") or ""
         if not answer and is_rag_miss(result):

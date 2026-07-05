@@ -154,13 +154,19 @@ def run_knowledge_update(project_dir=None, speak_fn=None, upload_dify=True, mate
         speak_fn(TEXT_CRAWL_UPDATING)
 
     records = {}
+    dify_synced = False
+    indexing_complete = False
     try:
         records = crawl_all_materials(project_dir, material_ids=material_ids)
         merge_all_into_kb(records, mode=DIFY_KB_SYNC_MODE)
         sync_materials_json(records)
         if upload_dify:
             try:
-                sync_kb_to_dify()
+                sync_result = sync_kb_to_dify()
+                dify_synced = True
+                indexing_complete = bool(sync_result.get("indexing_complete"))
+                if not indexing_complete:
+                    print("[crawler] Dify 索引尚未确认完成，二次问答将延长等待")
             except DifyKbSyncError as exc:
                 print(f"[crawler] Dify 知识库同步失败（本地已更新）: {exc}")
             except requests.RequestException as exc:
@@ -176,4 +182,8 @@ def run_knowledge_update(project_dir=None, speak_fn=None, upload_dify=True, mate
 
     if speak_fn:
         speak_fn(TEXT_CRAWL_DONE)
-    return records
+    return {
+        "records": records,
+        "dify_synced": dify_synced,
+        "indexing_complete": indexing_complete,
+    }
