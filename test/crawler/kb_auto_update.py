@@ -30,16 +30,24 @@ RAG_MISS_PHRASES = (
     "未找到",
     "未找到相关",
     "未找到资料",
+    "未提供",
+    "知识库未提供",
+    "无法提供",
+    "没有提供",
+    "暂无",
     "不清楚",
     "不在知识库",
     "无法回答",
     "没有相关",
+    "没有信息",
     "不了解",
     "不知道",
     "未收录",
     "无法从",
     "没有足够",
     "知识库中无",
+    "知识库中没有",
+    "知识库暂无",
 )
 
 
@@ -73,6 +81,18 @@ def infer_material_ids(question):
             continue
         if name and (name in norm or norm in name):
             matched.append(material_id)
+            continue
+        # 名称片段：如「法兰密封垫片」→「垫片」可匹配「柔性石墨复合垫片」
+        for frag_len in range(2, min(5, len(name) + 1)):
+            hit = False
+            for i in range(len(name) - frag_len + 1):
+                if name[i : i + frag_len] in norm:
+                    matched.append(material_id)
+                    hit = True
+                    break
+            if hit:
+                break
+        if material_id in matched:
             continue
         # 关键词：轴承、垫片、短管、螺母、电磁阀
         for kw in re.findall(r"[\u4e00-\u9fff]{2,}", name):

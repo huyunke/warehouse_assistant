@@ -47,7 +47,7 @@ DIFY_DATASET_ID = "e92a64fa-b31d-4550-8078-55ae1431f1d6"
 DIFY_DATASET_API_KEY = "dataset-Z2axGCp3eDbwGLcOBfRs9IKY"
 
 # 固定要更新的知识库文档 ID（浏览器地址栏 documents/ 后面那段 UUID）
-DIFY_KB_DOCUMENT_ID = "09825457-3bd8-4c13-ad3e-4e5c178a60d1"
+DIFY_KB_DOCUMENT_ID = "a4cc985e-0e46-456a-abe9-52070b3765e2"
 
 # 同步方式：append=本地 Markdown 末尾追加后上传（不覆盖已有章节）；replace=整文件替换
 DIFY_KB_SYNC_MODE = "append"
