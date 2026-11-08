@@ -8,7 +8,7 @@ LISTEN_CACHE_DIR = BASE_DIR / ".listen_cache"
 DEFAULT_RECORD_WAV = LISTEN_CACHE_DIR / "recorded.wav"
 
 # 百炼 / 通义 API Key（ASR 用，可与 speech_config 保持一致）
-TONGYI_API_KEY = "sk-ws-H.RXEXIPY.77D1.MEYCIQCT_ZFHQd-_mWhksNve4oIGWuesDOsgPQxLnZ1NDBD8JgIhAMZJ4d197R2fPcwFJnUFqrWGDvCGEUBCBrGZN2rW3AYi"
+TONGYI_API_KEY = ""
 TONGYI_ASR_MODEL = "paraformer-realtime-v2"
 
 # ASR 要求 16kHz；USB 麦克风常见只支持 44100/48000，录音后会自动重采样

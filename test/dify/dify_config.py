@@ -8,7 +8,7 @@
 DIFY_BASE_URL = "https://api.dify.ai/v1"
 
 # Dify 应用「访问 API」里复制的 Key，形如 app-xxxxxxxx
-DIFY_API_KEY = "app-qDPsNv9tIwGJNnl50iG3z3UO"
+DIFY_API_KEY = ""
 
 # 小车端用户标识，用于 Dify 区分会话来源
 DIFY_USER_ID = "warehouse-car-001"
@@ -43,11 +43,11 @@ TEXT_XIAOMAI_WAKE_BUSY_QR_MODE = "扫描模式中，请双手举起结束扫描�
 
 # Dify 知识库 API（与聊天应用 app- Key 分开）
 # 在 Dify 控制台 → 知识库 → API 访问 中获取 Dataset ID 与 API Key
-DIFY_DATASET_ID = "e92a64fa-b31d-4550-8078-55ae1431f1d6"
-DIFY_DATASET_API_KEY = "dataset-Z2axGCp3eDbwGLcOBfRs9IKY"
+DIFY_DATASET_ID = ""
+DIFY_DATASET_API_KEY = ""
 
 # 固定要更新的知识库文档 ID（浏览器地址栏 documents/ 后面那段 UUID）
-DIFY_KB_DOCUMENT_ID = "a4cc985e-0e46-456a-abe9-52070b3765e2"
+DIFY_KB_DOCUMENT_ID = ""
 
 # 同步方式：append=本地 Markdown 末尾追加后上传（不覆盖已有章节）；replace=整文件替换
 DIFY_KB_SYNC_MODE = "append"

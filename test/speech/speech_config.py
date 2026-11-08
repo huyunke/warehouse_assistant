@@ -11,7 +11,7 @@ TONGYI_WAV = SPEECH_CACHE_DIR / "yahboom_answer.wav"
 TTS_BACKEND = "yahboom"
 
 # 百炼 / 通义 API Key（在此填写）
-TONGYI_API_KEY = "sk-266ddb27225b4fc6aa8cc5efe0d66217"
+TONGYI_API_KEY = ""
 TONGYI_TTS_MODEL = "qwen3-tts-flash"
 TONGYI_TTS_VOICE = "Cherry"
 
